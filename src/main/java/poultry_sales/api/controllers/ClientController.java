@@ -5,10 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import poultry_sales.api.dto.ChargeRequestDTO;
-import poultry_sales.api.dto.ClientRequestDTO;
-import poultry_sales.api.dto.ClientResponseDTO;
-import poultry_sales.api.dto.PaymentRequestDTO;
+import poultry_sales.api.dto.*;
 import poultry_sales.api.model.Client;
 import poultry_sales.api.services.ClientService;
 
@@ -58,8 +55,8 @@ public class ClientController {
     }
 
     @GetMapping("/{id}")
-    public ClientResponseDTO findById(@PathVariable Long id) {
-        return ClientResponseDTO.from(clientService.findById(id));
+    public ClientDetailResponseDTO findById(@PathVariable Long id) {
+        return ClientDetailResponseDTO.from(clientService.findById(id));
     }
 
     @GetMapping
@@ -67,6 +64,5 @@ public class ClientController {
         return clientService.findAll().stream().
                 map(ClientResponseDTO::from).
                 toList();
-        
     }
 }

@@ -72,7 +72,7 @@ public class ClientService {
     public Client findById(Long id) {
         return clientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                "Client não encontrado. ID: " + id
+                "Cliente não encontrado. ID: " + id
         ));
     }
 
