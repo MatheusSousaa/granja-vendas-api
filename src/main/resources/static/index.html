@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f8">
+  <meta name="description" content="Caderneta de fiado da Granja Bela Vista.">
+  <title>Granja Bela Vista</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menu principal">
+      <a class="brand" href="#inicio" data-home aria-label="Granja Bela Vista, início">
+        <span class="brand-mark" aria-hidden="true">BV</span>
+        <span class="brand-copy"><strong>Granja Bela Vista</strong><small>Caderneta de clientes</small></span>
+      </a>
+      <div class="sidebar-label">MENU</div>
+      <nav class="nav-list">
+        <a class="nav-link active" href="#inicio" data-route="inicio"><span class="nav-icon" data-icon="home"></span><span>Início</span></a>
+        <a class="nav-link" href="#clientes" data-route="clientes"><span class="nav-icon" data-icon="users"></span><span>Clientes</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="season-card"><span class="season-sun">BV</span><div><strong>Granja Bela Vista</strong><small>Fiado e pagamentos organizados em um só lugar.</small></div></div>
+        <div class="profile"><span class="profile-avatar">BV</span><span><strong>Granja Bela Vista</strong><small>Caderneta</small></span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-title"><span class="eyebrow">GRANJA BELA VISTA</span><h1 id="page-title">Visão geral</h1></div>
+        <div class="topbar-actions"><span class="date-pill"><span class="date-dot"></span><span id="today-date"></span></span><span class="avatar-button" aria-hidden="true">BV</span></div>
+      </header>
+      <div id="view" class="view" aria-live="polite"><div class="loading-state"><span class="spinner"></span><span>Carregando a caderneta...</span></div></div>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Navegação principal">
+      <a class="mobile-nav-link active" href="#inicio" data-route="inicio"><span class="nav-icon" data-icon="home"></span><span>Início</span></a>
+      <a class="mobile-nav-link" href="#clientes" data-route="clientes"><span class="nav-icon" data-icon="users"></span><span>Clientes</span></a>
+      <a class="mobile-nav-link mobile-nav-primary" href="#cliente/novo" data-route="cliente-novo" aria-label="Cadastrar cliente"><span class="nav-icon" data-icon="plus"></span><span>Novo cliente</span></a>
+    </nav>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+</body>
+</html>
