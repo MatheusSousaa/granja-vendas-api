@@ -1,4 +1,4 @@
-# Caderno Digital — API de fiado para a granja
+# Caderno Digital — API de fiado para uma granja
 
 API REST que substitui o caderno de papel onde o fiado dos clientes de uma granja era anotado. Para cada cliente, registra o que ele pegou, o que já pagou e quanto ainda deve.
 
