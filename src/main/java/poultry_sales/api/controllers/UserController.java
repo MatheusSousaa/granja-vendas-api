@@ -25,6 +25,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(UserResponseDTO.from(user));
     }
 
+
     @GetMapping
     public List<UserResponseDTO> findAll() {
         return userService.findAll().stream()
