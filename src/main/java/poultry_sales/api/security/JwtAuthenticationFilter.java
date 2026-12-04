@@ -5,10 +5,19 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.filter.OncePerRequestFilter;
+import poultry_sales.api.repositories.UserRepository;
 
 import java.io.IOException;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+   private final JwtService  jwtService;
+   private final UserRepository userRepository;
+
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
+        this.jwtService = jwtService;
+        this.userRepository = userRepository;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -19,6 +28,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
+
         String authToken = authHeader.substring(7);
+        var email = jwtService.extractSubject(authToken);
+        var user = userRepository.findByEmail(email);
+        if (user.isPresent()) {
+            var loggedUser = user.get();
+
+        }
     }
 }

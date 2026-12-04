@@ -24,9 +24,6 @@ public class User {
     @NotBlank
     private String password;
 
-    @NotBlank
-    private String name;
-
     @NotNull
     @Enumerated(EnumType.STRING)
     private Role role;

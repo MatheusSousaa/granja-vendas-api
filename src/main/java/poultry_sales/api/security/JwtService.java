@@ -27,11 +27,21 @@ public class JwtService {
     public String generateToken(User user) {
         Date now = new Date();
         Date expirationDate = new Date(now.getTime() + expiration);
+
         return Jwts.builder()
                 .subject(user.getEmail())
                 .issuedAt(now)
                 .expiration(expirationDate)
                 .signWith(getSigningKey())
                 .compact();
+    }
+
+    public String extractSubject(String token) {
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
     }
 }

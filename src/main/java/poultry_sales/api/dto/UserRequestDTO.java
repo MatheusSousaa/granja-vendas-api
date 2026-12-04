@@ -5,8 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import poultry_sales.api.model.enums.Role;
 
-public record UserRequestDTO(@NotBlank String name,
-                             @NotBlank @Email String email,
+public record UserRequestDTO(@NotBlank @Email String email,
                              @NotBlank String password,
-                             @NotNull Role role) {
-}
+                             @NotNull Role role) {}
