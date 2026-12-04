@@ -7,6 +7,7 @@ import poultry_sales.api.dto.LoginRequestDTO;
 import poultry_sales.api.dto.LoginResponseDTO;
 import poultry_sales.api.model.User;
 import poultry_sales.api.repositories.UserRepository;
+import poultry_sales.api.security.JwtService;
 import poultry_sales.api.services.exceptions.BusinessRuleException;
 
 import java.util.Optional;
@@ -17,6 +18,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public Optional<User> findByEmail(String email) {
         return userRepository.findByEmail(email);
@@ -32,7 +34,8 @@ public class AuthService {
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
-                user.getRole()
+                user.getRole(),
+                jwtService.generateToken(user)
         );
     }
 }
