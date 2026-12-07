@@ -3,9 +3,10 @@
 Na granja da minha mãe, o fiado era anotado em um caderno e o saldo precisava ser somado à mão. Fiz este projeto para guardar essas informações e acompanhar, para cada cliente, o que pegou, o que pagou e quanto ainda falta pagar.
 
 <img width="1920" height="953" alt="{1C779C86-F41B-4CF0-8C83-88D01725717A}" src="https://github.com/user-attachments/assets/c49f5fec-f689-4ae8-b8a8-9df8feca7482" />
+<img width="850" height="806" alt="image" src="https://github.com/user-attachments/assets/b17b7c55-3586-4015-9280-ef232cd936db" />
+<img width="1920" height="886" alt="{2B363CAF-5637-43B7-8DBD-71DA2435C396}" src="https://github.com/user-attachments/assets/10b93261-d4fa-49a9-ab05-fbaad1286426" />
 
-![Tela de clientes](img_1.png)
-![Detalhes do cliente](img_2.png)
+
 
 ## Funcionalidades
 
