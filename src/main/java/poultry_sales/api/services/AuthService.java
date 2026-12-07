@@ -32,7 +32,6 @@ public class AuthService {
         }
         return new LoginResponseDTO(
                 user.getId(),
-                user.getName(),
                 user.getEmail(),
                 user.getRole(),
                 jwtService.generateToken(user)
