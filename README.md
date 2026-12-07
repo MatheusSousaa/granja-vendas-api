@@ -23,7 +23,7 @@ Este projeto guarda esse caderno no computador. Se um cliente pega um frango de 
 
 ## Tecnologias
 
-- Java 17, Spring Boot, Spring Data JPA (Hibernate) e Bean Validation
+- Java 17, Spring Boot, Spring Data JPA (Hibernate), Bean Validation e Spring Security com JWT
 - PostgreSQL
 - Docker e Docker Compose
 - JUnit 5 e Maven
@@ -46,10 +46,28 @@ Este projeto guarda esse caderno no computador. Se um cliente pega um frango de 
    cp .env.example .env
    ```
 
-3. Abra o `.env` e substitua o valor de exemplo por uma senha local para o banco:
+3. Abra o `.env` e substitua o valor de exemplo por uma senha local para o banco. Gere também uma chave Base64 aleatória para o JWT:
+
+   No Windows PowerShell:
+
+   ```powershell
+   $bytes = New-Object byte[] 32
+   $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+   $rng.GetBytes($bytes)
+   [Convert]::ToBase64String($bytes)
+   ```
+
+   No Linux ou macOS:
+
+   ```sh
+   openssl rand -base64 32
+   ```
+
+   Cole o resultado em `JWT_SECRET`. O valor de exemplo do `.env.example` serve apenas para desenvolvimento local.
 
    ```env
    DB_PASSWORD=troque_por_uma_senha_local
+   JWT_SECRET=cole_a_chave_base64_gerada_aqui
    ```
 
    O `.env` contém uma configuração da sua máquina e não deve ser enviado ao Git.
@@ -87,6 +105,7 @@ Os exemplos usam JSON. As datas nas respostas são retornadas no formato ISO (`A
 
 | Método | Caminho | O que faz |
 |---|---|---|
+| `POST` | `/auth/login` | Autentica e devolve um JWT |
 | `POST` | `/clients` | Cadastra um cliente |
 | `GET` | `/clients` | Lista clientes com saldo |
 | `GET` | `/clients/{id}` | Mostra os dados e o histórico de um cliente |
@@ -120,6 +139,19 @@ Exemplo de resposta (`201 Created`):
   "balance": 0.00
 }
 ```
+
+### Entrar na aplicação
+
+`POST /auth/login` recebe o e-mail e a senha de um usuário cadastrado:
+
+```json
+{
+  "email": "usuario@exemplo.com",
+  "password": "sua_senha"
+}
+```
+
+A resposta contém `id`, `email`, `role` e `token`. Envie o token nas chamadas protegidas usando o cabeçalho `Authorization: Bearer <token>`.
 
 ### Anotar o que o cliente pegou
 
@@ -181,7 +213,15 @@ Os IDs e as datas acima são apenas ilustrativos; a API os gera ao registrar cad
 
 ### Usuários
 
-`POST /users` recebe `name`, `email`, `password` e `role`. Os papéis aceitos são `SELLER` e `OWNER`. A resposta inclui o ID, o e-mail e o papel, mas não devolve a senha.
+`POST /users` recebe `email`, `password` e `role`. O papel atualmente aceito é `SELLER`. A resposta inclui o ID, o e-mail e o papel, mas não devolve a senha. Esse endpoint é público para permitir o cadastro inicial; depois, as demais rotas exigem JWT.
+
+```json
+{
+  "email": "usuario@exemplo.com",
+  "password": "sua_senha",
+  "role": "SELLER"
+}
+```
 
 ## Erros
 

@@ -26,7 +26,7 @@ public class AuthService {
 
     public LoginResponseDTO authenticate(LoginRequestDTO request) {
         User user = userRepository.findByEmail(request.email())
-                .orElseThrow();
+                .orElseThrow(() -> new BusinessRuleException("E-mail ou senha inválidos"));
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new BusinessRuleException("E-mail ou senha inválidos");
         }
