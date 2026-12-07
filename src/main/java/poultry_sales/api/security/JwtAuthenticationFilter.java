@@ -15,8 +15,8 @@ import java.util.List;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-   private final JwtService  jwtService;
-   private final UserRepository userRepository;
+    private final JwtService jwtService;
+    private final UserRepository userRepository;
 
     public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
@@ -32,20 +32,31 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-
         String authToken = authHeader.substring(7);
-        var email = jwtService.extractSubject(authToken);
-        var user = userRepository.findByEmail(email);
-        if (user.isPresent()) {
-            var loggedUser = user.get();
 
-            var authority = new SimpleGrantedAuthority("ROLE_" + loggedUser.getRole());
+        try {
+            String email = jwtService.extractSubject(authToken);
+            var user = userRepository.findByEmail(email);
 
-            var authentication = new UsernamePasswordAuthenticationToken(
-                    loggedUser,
-                    null,
-                    List.of(authority));
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            if (user.isPresent()) {
+                var loggedUser = user.get();
+
+                var authority = new SimpleGrantedAuthority(
+                        "ROLE_" + loggedUser.getRole()
+                );
+
+                var authentication = new UsernamePasswordAuthenticationToken(
+                        loggedUser,
+                        null,
+                        List.of(authority)
+                );
+
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            }
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
+            SecurityContextHolder.clearContext();
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token inválido ou expirado");
+            return;
         }
         filterChain.doFilter(request, response);
     }
