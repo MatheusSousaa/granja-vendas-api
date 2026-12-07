@@ -10,7 +10,21 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <section class="login-screen" id="login-screen" aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="login-brand"><span class="brand-mark" aria-hidden="true">BV</span><span><strong>Granja Bela Vista</strong><small>Caderno Digital</small></span></div>
+      <div class="login-heading"><span class="eyebrow">ACESSO SEGURO</span><h1 id="login-title">Entre na sua caderneta</h1><p>Use seu e-mail e senha para continuar.</p></div>
+      <form id="login-form" class="login-form">
+        <div class="field"><label for="login-email">E-mail</label><input id="login-email" name="email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required></div>
+        <div class="field"><label for="login-password">Senha</label><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required></div>
+        <p id="login-message" class="login-message" role="alert" hidden></p>
+        <button class="btn login-submit" type="submit">Entrar</button>
+      </form>
+      <p class="login-footnote">Acesso restrito à equipe da granja.</p>
+    </div>
+  </section>
+
+  <div class="app-shell" id="app-shell" hidden>
     <aside class="sidebar" aria-label="Menu principal">
       <a class="brand" href="#inicio" data-home aria-label="Granja Bela Vista, início">
         <span class="brand-mark" aria-hidden="true">BV</span>
@@ -30,7 +44,7 @@
     <main class="main-area">
       <header class="topbar">
         <div class="topbar-title"><span class="eyebrow">GRANJA BELA VISTA</span><h1 id="page-title">Visão geral</h1></div>
-        <div class="topbar-actions"><span class="date-pill"><span class="date-dot"></span><span id="today-date"></span></span><span class="avatar-button" aria-hidden="true">BV</span></div>
+        <div class="topbar-actions"><span class="date-pill"><span class="date-dot"></span><span id="today-date"></span></span><span id="current-user" class="current-user"></span><button class="btn btn-quiet logout-button" id="logout-button" type="button">Sair</button></div>
       </header>
       <div id="view" class="view" aria-live="polite"><div class="loading-state"><span class="spinner"></span><span>Carregando a caderneta...</span></div></div>
     </main>

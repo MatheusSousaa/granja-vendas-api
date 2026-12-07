@@ -4,6 +4,9 @@
   const view = document.querySelector('#view');
   const modalRoot = document.querySelector('#modal-root');
   const toastRegion = document.querySelector('#toast-region');
+  const loginScreen = document.querySelector('#login-screen');
+  const appShell = document.querySelector('#app-shell');
+  const sessionKey = 'caderno-digital-session';
   const state = { page: 'inicio', clientId: null, clients: [], owing: [], client: null, query: '' };
   const icons = {
     home: '<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',
@@ -30,16 +33,64 @@
   const today = new Date();
   document.querySelector('#today-date').textContent = today.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 
+  function getSession() {
+    try { return JSON.parse(sessionStorage.getItem(sessionKey) || 'null'); }
+    catch { sessionStorage.removeItem(sessionKey); return null; }
+  }
+
+  function saveSession(session) {
+    if (!session?.token) throw new Error('A API não retornou o token de acesso.');
+    sessionStorage.setItem(sessionKey, JSON.stringify({ id: session.id, email: session.email, role: session.role, token: session.token }));
+  }
+
+  function showLogin(message = '') {
+    appShell.hidden = true;
+    loginScreen.hidden = false;
+    const messageElement = document.querySelector('#login-message');
+    messageElement.textContent = message;
+    messageElement.hidden = !message;
+    document.querySelector('#login-password').value = '';
+  }
+
+  function showApp() {
+    const session = getSession();
+    if (!session?.token) return showLogin();
+    loginScreen.hidden = true;
+    appShell.hidden = false;
+    document.querySelector('#current-user').textContent = session.email || '';
+    loadPage();
+  }
+
+  function endSession(message = '') {
+    sessionStorage.removeItem(sessionKey);
+    history.replaceState(null, '', `${location.pathname}${location.search}#inicio`);
+    showLogin(message);
+  }
+
   async function request(path, options = {}) {
+    const { auth = true, ...fetchOptions } = options;
     let response;
     try {
-      response = await fetch(path, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
+      const headers = { ...(fetchOptions.body ? { 'Content-Type': 'application/json' } : {}), ...fetchOptions.headers };
+      const session = getSession();
+      if (auth && session?.token) headers.Authorization = `Bearer ${session.token}`;
+      response = await fetch(path, { ...fetchOptions, headers });
     } catch {
       throw new Error('Não foi possível conectar ao servidor. Confira se a aplicação está em execução.');
     }
     let body = null;
     try { body = response.status === 204 ? null : await response.json(); } catch { /* Algumas respostas não têm JSON. */ }
-    if (!response.ok) throw new Error(errorMessage(body, response.status));
+    if ([401, 403].includes(response.status) && auth && getSession()?.token) {
+      endSession('Sua sessão expirou. Entre novamente.');
+      const error = new Error('Sessão expirada.');
+      error.sessionExpired = true;
+      throw error;
+    }
+    if (!response.ok) {
+      const error = new Error(errorMessage(body, response.status));
+      error.status = response.status;
+      throw error;
+    }
     return body;
   }
 
@@ -101,6 +152,7 @@
   }
 
   async function loadPage() {
+    if (!getSession()?.token) return showLogin();
     loading();
     syncNavigation();
     if (location.protocol === 'file:') {
@@ -109,7 +161,9 @@
     }
     try {
       if (state.page === 'inicio') {
-        state.owing = await request('/clients/owing') || [];
+        const [clients, owing] = await Promise.all([request('/clients'), request('/clients/owing')]);
+        state.clients = clients || [];
+        state.owing = owing || [];
         renderHome();
       } else if (state.page === 'clientes') {
         state.clients = await request('/clients') || [];
@@ -120,7 +174,7 @@
       } else if (state.page === 'cliente-novo') {
         renderNewClient();
       }
-    } catch (error) { renderError(error, loadPage); }
+    } catch (error) { if (!error.sessionExpired) renderError(error, loadPage); }
   }
 
   function renderHome() {
@@ -130,8 +184,9 @@
     view.innerHTML = `<section class="overview-grid">
       <article class="hero-card"><div class="hero-kicker"><span class="hero-icon">${icons.wallet}</span>Saldo em aberto</div><h2>${money(total)}</h2><p>Total que os clientes ainda devem à Granja Bela Vista</p><div class="hero-art" aria-hidden="true"></div></article>
       <article class="stat-card"><div class="stat-top"><span>Clientes que devem</span><span class="stat-icon">${icons.users}</span></div><div class="stat-value">${owing.length}</div><div class="stat-foot">${owing.length === 1 ? 'cliente com saldo pendente' : 'clientes com saldo pendente'}</div></article>
+      <article class="stat-card"><div class="stat-top"><span>Clientes cadastrados</span><span class="stat-icon">${icons.users}</span></div><div class="stat-value">${state.clients.length}</div><div class="stat-foot">${state.clients.length === 1 ? 'pessoa na caderneta' : 'pessoas na caderneta'}</div></article>
     </section>
-    <div class="section-head"><div><h2>Clientes com saldo</h2><p>Os maiores saldos em aberto no momento.</p></div><button class="text-link" type="button" data-go="clientes">Ver todos <span aria-hidden="true">↗</span></button></div>
+    <div class="section-head"><div><h2>Clientes com saldo</h2><p>Os maiores saldos em aberto no momento.</p></div><div class="section-actions"><button class="text-link" type="button" data-go="clientes">Ver todos <span aria-hidden="true">↗</span></button><button class="btn btn-small" type="button" data-go="cliente-novo">${icons.plus}<span>Novo cliente</span></button></div></div>
     <section class="client-list home-client-list">${topClients.length ? topClients.map(clientRow).join('') : `<div class="panel home-empty">${emptyState('Ninguém está devendo', 'Quando houver saldo em aberto, ele aparecerá aqui.', '✓')}</div>`}</section>`;
     view.querySelectorAll('[data-client-id]').forEach((row) => row.addEventListener('click', () => navigate(`cliente/${row.dataset.clientId}`)));
   }
@@ -237,6 +292,7 @@
         state.client = await request(`/clients/${encodeURIComponent(client.id)}`);
         renderClient();
       } catch (error) {
+        if (error.sessionExpired) return;
         submit.disabled = false; submit.textContent = isCharge ? 'Salvar anotação' : 'Confirmar pagamento';
         toast(error.message, 'error');
       }
@@ -256,7 +312,8 @@
     event.preventDefault();
     const form = event.currentTarget;
     const button = form.querySelector('[type="submit"]');
-    const payload = { name: form.elements.namedItem('name').value.trim(), phone: form.elements.namedItem('phone').value.trim(), address: form.elements.namedItem('address').value.trim() };
+    const phoneDigits = form.elements.namedItem('phone').value.replace(/\D/g, '');
+    const payload = { name: form.elements.namedItem('name').value.trim(), phone: phoneDigits || null, address: form.elements.namedItem('address').value.trim() || null };
     if (!payload.name) return toast('O nome do cliente é obrigatório.', 'error');
     button.disabled = true; button.textContent = 'Salvando...';
     try {
@@ -264,11 +321,41 @@
       toast('Cliente cadastrado com sucesso.');
       navigate('clientes');
     } catch (error) {
+      if (error.sessionExpired) return;
       button.disabled = false; button.textContent = 'Cadastrar cliente';
       toast(error.message, 'error');
     }
   }
 
+  document.querySelector('#login-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('[type="submit"]');
+    const message = document.querySelector('#login-message');
+    const email = form.elements.namedItem('email').value.trim();
+    const password = form.elements.namedItem('password').value;
+    message.hidden = true;
+    if (location.protocol === 'file:') {
+      message.textContent = 'Abra o Caderno Digital pelo servidor Spring Boot para entrar.';
+      message.hidden = false;
+      return;
+    }
+    button.disabled = true; button.textContent = 'Entrando...';
+    try {
+      const session = await request('/auth/login', { method: 'POST', auth: false, body: JSON.stringify({ email, password }) });
+      saveSession(session);
+      form.reset();
+      showApp();
+      toast('Acesso realizado com sucesso.');
+    } catch (error) {
+      message.textContent = error.status >= 500 ? 'Não foi possível entrar. Confira se seu usuário já foi cadastrado e tente novamente.' : error.message;
+      message.hidden = false;
+    } finally {
+      button.disabled = false; button.textContent = 'Entrar';
+    }
+  });
+
+  document.querySelector('#logout-button').addEventListener('click', () => endSession('Você saiu da caderneta.'));
   document.querySelectorAll('[data-route]').forEach((link) => link.addEventListener('click', (event) => {
     event.preventDefault();
     if (link.dataset.route === 'cliente-novo') navigate('cliente/novo');
@@ -283,5 +370,6 @@
   window.addEventListener('keydown', (event) => { if (event.key === 'Escape' && modalRoot.firstElementChild) modalRoot.innerHTML = ''; });
   Object.assign(state, parseHash());
   state.clientId = parseHash().id || null;
-  loadPage();
+  if (getSession()?.token) showApp();
+  else showLogin();
 })();
