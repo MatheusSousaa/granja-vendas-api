@@ -83,4 +83,4 @@ No Windows PowerShell:
 
 O front-end foi desenvolvido com assistência de AI.
 
-Matheus Sousa Soares · [LinkedIn](INSERIR_LINK_DO_PERFIL)
+Matheus Sousa Soares · [LinkedIn]([(https://linkedin.com/in/matheus-sousa-soares-4a240a403))
